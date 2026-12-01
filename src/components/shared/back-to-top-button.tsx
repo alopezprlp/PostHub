@@ -31,7 +31,7 @@ export function BackToTopButton() {
       aria-label="Back to top"
       title="Back to top"
       onClick={scrollToTop}
-      className="fixed bottom-5 left-5 z-40 rounded-full shadow-lg"
+      className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg"
     >
       <ArrowUp />
     </Button>
