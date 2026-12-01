@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MessageSquareText } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { BackToTopButton } from "@/components/shared/back-to-top-button";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <span>POSTHUB © 2026</span>
         </div>
       </footer>
+      <BackToTopButton />
     </main>
   );
 }

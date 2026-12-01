@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
@@ -11,7 +11,12 @@ function renderApp() {
   return render(<QueryClientProvider client={client}><App /></QueryClientProvider>)
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+})
 
 describe('PostHub', () => {
   it('shows users and their posts', async () => {
@@ -48,6 +53,27 @@ describe('PostHub', () => {
     await screen.findByText('A test post')
     await user.click(screen.getByRole('button', { name: /add post/i }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows the back-to-top button after scrolling and returns to the top on click', async () => {
+    const user = userEvent.setup()
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }))
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+
+    renderApp()
+    expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument()
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 450 })
+    fireEvent.scroll(window)
+    const button = await screen.findByRole('button', { name: 'Back to top' })
+    await user.click(button)
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' })
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 })
+    fireEvent.scroll(window)
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back to top' })).not.toBeInTheDocument())
+
   })
 
   it('validates required fields and adds a created post', async () => {
