@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const SHOW_AFTER_PX = 400;
 
@@ -25,15 +30,21 @@ export function BackToTopButton() {
   if (!visible) return null;
 
   return (
-    <Button
-      type="button"
-      size="icon"
-      aria-label="Back to top"
-      title="Back to top"
-      onClick={scrollToTop}
-      className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg"
-    >
-      <ArrowUp />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            type="button"
+            size="icon"
+            aria-label="Back to top"
+            onClick={scrollToTop}
+            className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg"
+          />
+        }
+      >
+        <ArrowUp />
+      </TooltipTrigger>
+      <TooltipContent>Back to top</TooltipContent>
+    </Tooltip>
   );
 }

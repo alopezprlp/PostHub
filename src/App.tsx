@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Menu, Plus, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +12,7 @@ import { useCreatePost } from '@/features/posts/hooks/use-create-post'
 import { PostList } from '@/features/posts/components/post-list'
 import { CreatePostDialog } from '@/features/posts/components/create-post-dialog'
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { PostForm } from '@/features/posts/posts.schema'
 
 export default function App() {
@@ -22,6 +23,24 @@ export default function App() {
   const usersQuery = useUsers()
   const users = usersQuery.data ?? []
   const selectedUser = users.find((user) => user.id === selectedId) ?? users[0]
+  const profileCardRef = useRef<HTMLDivElement>(null)
+  const [profileCardStuck, setProfileCardStuck] = useState(false)
+
+  useEffect(() => {
+    function updateStickyState() {
+      const top = profileCardRef.current?.getBoundingClientRect().top
+      setProfileCardStuck(top !== undefined && top >= 0 && top <= 0.5)
+    }
+
+    updateStickyState()
+    window.addEventListener('scroll', updateStickyState, { passive: true })
+    window.addEventListener('resize', updateStickyState)
+    return () => {
+      window.removeEventListener('scroll', updateStickyState)
+      window.removeEventListener('resize', updateStickyState)
+    }
+  }, [selectedUser?.id])
+
   const postsQuery = usePosts(selectedUser?.id)
   const posts = postsQuery.data ?? []
   const createMutation = useCreatePost(selectedUser?.id ?? 0, () => {
@@ -57,8 +76,8 @@ export default function App() {
           <UserList users={users} selectedId={selectedUser?.id} loading={usersQuery.isLoading} error={usersQuery.isError} search={search} onSearch={setSearch} onSelect={selectUser} />
         </div>
         <section aria-label="User posts" className="min-w-0">
-          {selectedUser && <Card className="sticky top-0 z-40 mb-5 bg-card shadow-sm lg:z-30"><CardContent className="flex items-center gap-3 p-4 sm:gap-4 sm:p-6"><div className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary font-medium sm:size-14 sm:text-lg">{selectedUser.name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div><div className="min-w-0 flex-1"><h2 className="truncate text-base font-semibold sm:text-lg">{selectedUser.name}</h2><p className="truncate text-xs text-muted-foreground sm:text-sm">{selectedUser.company.name} · @{selectedUser.username}</p></div><div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><Users className="size-4" />{posts.length} posts</div><Button size="sm" className="shrink-0" onClick={() => setComposerOpen(true)} disabled={!selectedUser}><Plus data-icon="inline-start" />Add post</Button></CardContent></Card>}
-          <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Recent posts</h2><Badge variant="outline">{posts.length} posts</Badge></div>
+          {selectedUser && <Card ref={profileCardRef} data-stuck={profileCardStuck} className="sticky top-0 z-40 mb-5 bg-card shadow-sm data-[stuck=true]:rounded-t-none lg:z-30"><CardContent className="flex items-center gap-3 p-4 sm:gap-4 sm:p-6"><div className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary font-medium sm:size-14 sm:text-lg">{selectedUser.name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div><div className="min-w-0 flex-1"><h2 className="truncate text-base font-semibold sm:text-lg">{selectedUser.name}</h2><p className="truncate text-xs text-muted-foreground sm:text-sm">{selectedUser.company.name} · @{selectedUser.username}</p></div><div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><Users className="size-4" />{posts.length} posts</div><Button size="sm" className="shrink-0" onClick={() => setComposerOpen(true)} disabled={!selectedUser}><Plus data-icon="inline-start" />Add post</Button></CardContent></Card>}
+          <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Recent posts</h2><Tooltip><TooltipTrigger render={<Badge variant="outline" />}>{posts.length} posts</TooltipTrigger><TooltipContent>Posts loaded for {selectedUser?.name ?? 'this person'}</TooltipContent></Tooltip></div>
           <PostList posts={posts} user={selectedUser} loading={postsQuery.isLoading} error={postsQuery.isError} />
         </section>
       </div>

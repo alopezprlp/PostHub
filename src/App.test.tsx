@@ -19,6 +19,16 @@ afterEach(() => {
 })
 
 describe('PostHub', () => {
+  it('offers a skip link that moves focus to the main content', async () => {
+    const user = userEvent.setup()
+    renderApp()
+
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(document.getElementById('main-content')).toHaveFocus()
+  })
+
   it('shows users and their posts', async () => {
     renderApp()
     expect(await screen.findByText('A test post')).toBeInTheDocument()
@@ -82,7 +92,11 @@ describe('PostHub', () => {
     await screen.findByText('A test post')
     await user.click(screen.getByRole('button', { name: /add post/i }))
     await user.click(screen.getByRole('button', { name: /publish post/i }))
+    const titleInput = screen.getByRole('textbox', { name: 'Title' })
     expect(await screen.findByText('A title is required.')).toBeInTheDocument()
+    expect(titleInput).toHaveAttribute('aria-invalid', 'true')
+    expect(titleInput).toHaveAttribute('aria-describedby', 'post-title-error')
+    expect(titleInput).toHaveFocus()
     await user.type(screen.getByLabelText('Title'), 'A brand new story')
     await user.type(screen.getByLabelText('Your post'), 'Written just now.')
     await user.click(screen.getByRole('button', { name: /publish post/i }))

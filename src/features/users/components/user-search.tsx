@@ -1,5 +1,10 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export function UserSearch({
   value,
@@ -19,13 +24,21 @@ export function UserSearch({
         className="pl-9 pr-9"
       />
       {value && (
-        <button
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          aria-label="Clear search"
-          onClick={() => onChange("")}
-        >
-          <X className="size-4" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <button
+                type="button"
+                className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                aria-label="Clear search"
+                onClick={() => onChange("")}
+              />
+            }
+          >
+            <X className="size-4" />
+          </TooltipTrigger>
+          <TooltipContent>Clear search</TooltipContent>
+        </Tooltip>
       )}
     </div>
   );

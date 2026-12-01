@@ -23,7 +23,7 @@ export function UserItem({
       className={`flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-muted ${selected ? "bg-muted" : ""}`}
     >
       <Avatar className="size-10">
-        <AvatarFallback>{initials}</AvatarFallback>
+        <AvatarFallback aria-hidden="true">{initials}</AvatarFallback>
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{user.name}</span>
