@@ -4,14 +4,14 @@ A React and TypeScript app for browsing users and their posts from [JSONPlacehol
 
 ## Run locally
 
-From the root of the cloned repository, install the locked dependencies and start Vite. The project was checked with Node.js 25.8.2 and npm 11.11.1.
+Requires Node.js 20.19+ or 22.13+ and npm. From the repository root, install the dependencies and start the development server:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. A new post appears at the top of the selected person's feed after the API responds. Reloading the page clears it because JSONPlaceholder simulates writes.
+Open the local URL printed by Vite, usually `http://localhost:5173`. A new post appears at the top of the selected person's feed after the API responds. Reloading the page clears it because JSONPlaceholder simulates writes.
 
 ## Quality checks
 
