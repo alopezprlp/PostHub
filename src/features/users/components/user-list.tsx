@@ -1,19 +1,95 @@
-import { useMemo } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { EmptyState } from '@/components/shared/empty-state'
-import { ErrorState } from '@/components/shared/error-state'
-import type { User } from '../users.types'
-import { UserItem } from './user-item'
-import { UserSearch } from './user-search'
+import { useMemo } from "react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import type { User } from "../users.types";
+import { UserItem } from "./user-item";
+import { UserSearch } from "./user-search";
 
-export function UserList({ users, selectedId, loading, error, search, onSearch, onSelect }: { users: User[]; selectedId?: number; loading: boolean; error: boolean; search: string; onSearch: (value: string) => void; onSelect: (id: number) => void }) {
-  const filtered = useMemo(() => users.filter((user) => `${user.name} ${user.username}`.toLowerCase().includes(search.toLowerCase())), [users, search])
-  return <Card className="h-fit overflow-hidden"><CardHeader className="pb-4"><div className="flex items-center justify-between"><div><CardTitle className="text-base">People</CardTitle><CardDescription className="mt-1">Find someone to catch up with</CardDescription></div><Badge variant="outline">{users.length}</Badge></div><UserSearch value={search} onChange={onSearch} /></CardHeader><CardContent className="flex flex-col gap-1 px-3 pb-3">
-    {loading && Array.from({ length: 5 }, (_, index) => <div key={index} className="flex items-center gap-3 p-3"><Skeleton className="size-10 rounded-full" /><div className="flex flex-1 flex-col gap-2"><Skeleton className="h-3 w-28" /><Skeleton className="h-3 w-20" /></div></div>)}
-    {error && <ErrorState title="Couldn’t load people" message="Check your connection and refresh to try again." />}
-    {!loading && !error && filtered.length === 0 && <EmptyState title="No people found" description={search ? `No people match “${search}”.` : 'There are no people to show.'} />}
-    {filtered.map((user) => <UserItem key={user.id} user={user} selected={selectedId === user.id} onSelect={() => onSelect(user.id)} />)}
-  </CardContent></Card>
+export function UserList({
+  users,
+  selectedId,
+  loading,
+  error,
+  search,
+  onSearch,
+  onSelect,
+}: {
+  users: User[];
+  selectedId?: number;
+  loading: boolean;
+  error: boolean;
+  search: string;
+  onSearch: (value: string) => void;
+  onSelect: (id: number) => void;
+}) {
+  const filtered = useMemo(
+    () =>
+      users.filter((user) =>
+        `${user.name} ${user.username}`
+          .toLowerCase()
+          .includes(search.toLowerCase()),
+      ),
+    [users, search],
+  );
+  return (
+    <Card className="h-fit overflow-hidden">
+      <CardHeader className="pb-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-base">People</CardTitle>
+            <CardDescription className="mt-1">
+              Find someone to catch up with
+            </CardDescription>
+          </div>
+          <Badge variant="outline">{users.length}</Badge>
+        </div>
+        <UserSearch value={search} onChange={onSearch} />
+      </CardHeader>
+      <CardContent className="flex flex-col gap-1 px-3 pb-3">
+        {loading &&
+          Array.from({ length: 5 }, (_, index) => (
+            <div key={index} className="flex items-center gap-3 p-3">
+              <Skeleton className="size-10 rounded-full" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-3 w-28" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+          ))}
+        {error && (
+          <ErrorState
+            title="Couldn’t load people"
+            message="Check your connection and refresh to try again."
+          />
+        )}
+        {!loading && !error && filtered.length === 0 && (
+          <EmptyState
+            title="No people found"
+            description={
+              search
+                ? `No people match “${search}”.`
+                : "There are no people to show."
+            }
+          />
+        )}
+        {filtered.map((user) => (
+          <UserItem
+            key={user.id}
+            user={user}
+            selected={selectedId === user.id}
+            onSelect={() => onSelect(user.id)}
+          />
+        ))}
+      </CardContent>
+    </Card>
+  );
 }
