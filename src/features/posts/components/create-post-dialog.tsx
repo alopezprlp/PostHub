@@ -50,7 +50,11 @@ export function CreatePostDialog({
               {...register("title")}
             />
             {errors.title && (
-              <p id="post-title-error" className="text-sm text-destructive" role="alert">
+              <p
+                id="post-title-error"
+                className="text-sm text-destructive"
+                role="alert"
+              >
                 {errors.title.message}
               </p>
             )}
@@ -66,7 +70,11 @@ export function CreatePostDialog({
               {...register("body")}
             />
             {errors.body && (
-              <p id="post-body-error" className="text-sm text-destructive" role="alert">
+              <p
+                id="post-body-error"
+                className="text-sm text-destructive"
+                role="alert"
+              >
                 {errors.body.message}
               </p>
             )}
