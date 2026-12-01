@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
@@ -25,8 +25,11 @@ describe('PostHub', () => {
     renderApp()
     await screen.findByText('Ervin Howell')
     await user.type(screen.getByRole('textbox', { name: 'Search users' }), 'Ervin')
-    expect(screen.getByText('Ervin Howell')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Leanne Graham/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Leanne Graham/ })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Ervin Howell/ })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Leanne Graham/ })).not.toBeInTheDocument()
+    })
   })
 
   it('validates required fields and adds a created post', async () => {

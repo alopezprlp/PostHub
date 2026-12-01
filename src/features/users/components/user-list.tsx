@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import type { User } from "../users.types";
+import { useDebouncedValue } from "../hooks/use-debounced-value";
 import { UserItem } from "./user-item";
 import { UserSearch } from "./user-search";
 
@@ -31,14 +32,15 @@ export function UserList({
   onSearch: (value: string) => void;
   onSelect: (id: number) => void;
 }) {
+  const debouncedSearch = useDebouncedValue(search);
   const filtered = useMemo(
     () =>
       users.filter((user) =>
         `${user.name} ${user.username}`
           .toLowerCase()
-          .includes(search.toLowerCase()),
+          .includes(debouncedSearch.toLowerCase()),
       ),
-    [users, search],
+    [users, debouncedSearch],
   );
   return (
     <Card className="h-fit overflow-hidden">
@@ -75,8 +77,8 @@ export function UserList({
           <EmptyState
             title="No people found"
             description={
-              search
-                ? `No people match “${search}”.`
+              debouncedSearch
+                ? `No people match “${debouncedSearch}”.`
                 : "There are no people to show."
             }
           />
