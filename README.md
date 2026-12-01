@@ -50,6 +50,7 @@ src/
 ## With more time
 
 - Add a **Retry** button to each failed list so the reader can recover from a connection issue without reloading the page and losing locally created posts.
+- Add pagination to the posts feed so larger result sets can be browsed in manageable pages.
 - Add a browser test that opens the mobile drawer, chooses a person, submits a post, and checks that it appears in the correct feed.
 
 ## Use of AI
