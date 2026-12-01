@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
@@ -16,20 +16,30 @@ afterEach(cleanup)
 describe('PostHub', () => {
   it('shows users and their posts', async () => {
     renderApp()
-    expect(await screen.findByRole('button', { name: /Leanne Graham/ })).toBeInTheDocument()
     expect(await screen.findByText('A test post')).toBeInTheDocument()
   })
 
   it('filters people by name', async () => {
     const user = userEvent.setup()
     renderApp()
-    await screen.findByText('Ervin Howell')
-    await user.type(screen.getByRole('textbox', { name: 'Search users' }), 'Ervin')
-    expect(screen.getByRole('button', { name: /Leanne Graham/ })).toBeInTheDocument()
+    const desktopUsers = within(screen.getByRole('region', { name: 'Desktop user list' }))
+    await desktopUsers.findByRole('button', { name: /Ervin Howell/ })
+    await user.type(desktopUsers.getByRole('textbox', { name: 'Search users' }), 'Ervin')
+    expect(desktopUsers.getByRole('button', { name: /Leanne Graham/ })).toBeInTheDocument()
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Ervin Howell/ })).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: /Leanne Graham/ })).not.toBeInTheDocument()
+      expect(desktopUsers.getByRole('button', { name: /Ervin Howell/ })).toBeInTheDocument()
+      expect(desktopUsers.queryByRole('button', { name: /Leanne Graham/ })).not.toBeInTheDocument()
     })
+  })
+
+  it('closes the people drawer after choosing a user', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await screen.findByText('A test post')
+    await user.click(screen.getByRole('button', { name: /choose person/i }))
+    const drawer = await screen.findByRole('dialog')
+    await user.click(within(drawer).getByRole('button', { name: /Ervin Howell/ }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('validates required fields and adds a created post', async () => {
