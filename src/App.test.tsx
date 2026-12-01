@@ -1,0 +1,50 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import App from './App'
+import { server } from './test/setup'
+import { http, HttpResponse } from 'msw'
+
+function renderApp() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  return render(<QueryClientProvider client={client}><App /></QueryClientProvider>)
+}
+
+afterEach(cleanup)
+
+describe('PostHub', () => {
+  it('shows users and their posts', async () => {
+    renderApp()
+    expect(await screen.findByRole('button', { name: /Leanne Graham/ })).toBeInTheDocument()
+    expect(await screen.findByText('A test post')).toBeInTheDocument()
+  })
+
+  it('filters people by name', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await screen.findByText('Ervin Howell')
+    await user.type(screen.getByRole('textbox', { name: 'Search users' }), 'Ervin')
+    expect(screen.getByText('Ervin Howell')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Leanne Graham/ })).not.toBeInTheDocument()
+  })
+
+  it('validates required fields and adds a created post', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await screen.findByText('A test post')
+    await user.click(screen.getByRole('button', { name: /write a post/i }))
+    await user.click(screen.getByRole('button', { name: /publish post/i }))
+    expect(await screen.findByText('A title is required.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Title'), 'A brand new story')
+    await user.type(screen.getByLabelText('Your post'), 'Written just now.')
+    await user.click(screen.getByRole('button', { name: /publish post/i }))
+    expect(await screen.findByText('A brand new story')).toBeInTheDocument()
+  })
+
+  it('shows an error when users cannot be loaded', async () => {
+    server.use(http.get('https://jsonplaceholder.typicode.com/users', () => HttpResponse.error()))
+    renderApp()
+    expect(await screen.findByText('Couldn’t load people')).toBeInTheDocument()
+  })
+})

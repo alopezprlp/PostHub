@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { Plus, Users } from 'lucide-react'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { AppLayout } from '@/components/layout/app-layout'
+import { UserList } from '@/features/users/components/user-list'
+import { useUsers } from '@/features/users/hooks/use-users'
+import { usePosts } from '@/features/posts/hooks/use-posts'
+import { useCreatePost } from '@/features/posts/hooks/use-create-post'
+import { PostList } from '@/features/posts/components/post-list'
+import { CreatePostDialog } from '@/features/posts/components/create-post-dialog'
+import type { PostForm } from '@/features/posts/posts.schema'
+
+export default function App() {
+  const [search, setSearch] = useState('')
+  const [selectedId, setSelectedId] = useState<number>()
+  const [composerOpen, setComposerOpen] = useState(false)
+  const usersQuery = useUsers()
+  const users = usersQuery.data ?? []
+  const selectedUser = users.find((user) => user.id === selectedId) ?? users[0]
+  const postsQuery = usePosts(selectedUser?.id)
+  const posts = postsQuery.data ?? []
+  const createMutation = useCreatePost(selectedUser?.id ?? 0, () => {
+    setComposerOpen(false)
+    toast.success('Your post is live.')
+  })
+
+  async function createPost(values: PostForm) {
+    try {
+      await createMutation.mutateAsync(values)
+    } catch {
+      toast.error('Could not publish your post. Please try again.')
+    }
+  }
+
+  return <AppLayout>
+    <section className="mx-auto max-w-7xl px-5 py-10 lg:px-8 lg:py-14">
+      <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="mb-2 text-sm font-medium uppercase tracking-[0.18em] text-muted-foreground">Your people, your stories</p><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Community feed</h1><p className="mt-2 text-muted-foreground">Catch up with the people who make your day.</p></div><Button onClick={() => setComposerOpen(true)} disabled={!selectedUser}><Plus data-icon="inline-start" />Write a post</Button></div>
+      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <UserList users={users} selectedId={selectedUser?.id} loading={usersQuery.isLoading} error={usersQuery.isError} search={search} onSearch={setSearch} onSelect={setSelectedId} />
+        <section aria-label="User posts" className="min-w-0">
+          {selectedUser && <Card className="mb-5"><CardContent className="flex items-center gap-4 p-5 sm:p-6"><div className="grid size-14 place-items-center rounded-full bg-secondary text-lg font-medium">{selectedUser.name.split(' ').slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</div><div className="min-w-0 flex-1"><h2 className="truncate text-lg font-semibold">{selectedUser.name}</h2><p className="truncate text-sm text-muted-foreground">{selectedUser.company.name} · @{selectedUser.username}</p></div><div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><Users className="size-4" />{posts.length} posts</div></CardContent></Card>}
+          <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Recent posts</h2><Badge variant="outline">{posts.length} posts</Badge></div>
+          <PostList posts={posts} user={selectedUser} loading={postsQuery.isLoading} error={postsQuery.isError} />
+        </section>
+      </div>
+    </section>
+    {composerOpen && selectedUser && <CreatePostDialog user={selectedUser} onClose={() => setComposerOpen(false)} onCreate={createPost} />}
+  </AppLayout>
+}
