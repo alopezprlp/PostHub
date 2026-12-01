@@ -42,6 +42,14 @@ describe('PostHub', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
+  it('opens the composer from the selected-user card action', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    await screen.findByText('A test post')
+    await user.click(screen.getByRole('button', { name: /add post/i }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
   it('validates required fields and adds a created post', async () => {
     const user = userEvent.setup()
     renderApp()
