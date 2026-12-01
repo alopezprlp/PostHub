@@ -80,7 +80,7 @@ describe('PostHub', () => {
     const user = userEvent.setup()
     renderApp()
     await screen.findByText('A test post')
-    await user.click(screen.getByRole('button', { name: /write a post/i }))
+    await user.click(screen.getByRole('button', { name: /add post/i }))
     await user.click(screen.getByRole('button', { name: /publish post/i }))
     expect(await screen.findByText('A title is required.')).toBeInTheDocument()
     await user.type(screen.getByLabelText('Title'), 'A brand new story')
