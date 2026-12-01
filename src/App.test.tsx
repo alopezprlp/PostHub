@@ -19,14 +19,18 @@ afterEach(() => {
 })
 
 describe('PostHub', () => {
-  it('offers a skip link that moves focus to the main content', async () => {
+  it('makes the main content the target of the first keyboard link', async () => {
     const user = userEvent.setup()
     renderApp()
+    const skipLink = screen.getByRole('link', { name: 'Skip to main content' })
+    const main = screen.getByRole('main')
 
     await user.tab()
-    expect(screen.getByRole('link', { name: 'Skip to main content' })).toHaveFocus()
+    expect(skipLink).toHaveFocus()
+    expect(main).toHaveAttribute('tabindex', '-1')
+    expect(skipLink).toHaveAttribute('href', `#${main.id}`)
     await user.keyboard('{Enter}')
-    expect(document.getElementById('main-content')).toHaveFocus()
+    await waitFor(() => expect(window.location.hash).toBe(`#${main.id}`))
   })
 
   it('shows users and their posts', async () => {
@@ -97,6 +101,7 @@ describe('PostHub', () => {
     expect(titleInput).toHaveAttribute('aria-invalid', 'true')
     expect(titleInput).toHaveAttribute('aria-describedby', 'post-title-error')
     expect(titleInput).toHaveFocus()
+    expect(screen.getByLabelText('Your post')).toHaveAccessibleDescription('Write something before publishing.')
     await user.type(screen.getByLabelText('Title'), 'A brand new story')
     await user.type(screen.getByLabelText('Your post'), 'Written just now.')
     await user.click(screen.getByRole('button', { name: /publish post/i }))
